@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RGB to HSV Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            flex: 1;
+        }
+
+        .input-field label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .preview-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .color-preview {
+            text-align: center;
+        }
+
+        .color-preview h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .color-square {
+            width: 100%;
+            height: 150px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+
+        .color-square:hover {
+            transform: scale(1.05);
+        }
+
+        .color-values {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .color-values p {
+            margin: 5px 0;
+        }
+
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            color: #1976d2;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 RGB to HSV Converter</h1>
+
+        <div class="input-section">
+            <div class="input-group">
+                <div class="input-field">
+                    <label for="r">R (Red)</label>
+                    <input type="number" id="r" min="0" max="255" value="255" />
+                </div>
+                <div class="input-field">
+                    <label for="g">G (Green)</label>
+                    <input type="number" id="g" min="0" max="255" value="100" />
+                </div>
+                <div class="input-field">
+                    <label for="b">B (Blue)</label>
+                    <input type="number" id="b" min="0" max="255" value="150" />
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <div class="color-preview">
+                <h3>RGB Color</h3>
+                <div class="color-square" id="rgbSquare"></div>
+                <div class="color-values">
+                    <p><strong>RGB:</strong></p>
+                    <p id="rgbValues">R: 255, G: 100, B: 150</p>
+                </div>
+            </div>
+
+            <div class="color-preview">
+                <h3>HSV Color</h3>
+                <div class="color-square" id="hsvSquare"></div>
+                <div class="color-values">
+                    <p><strong>HSV:</strong></p>
+                    <p id="hsvValues">H: 0°, S: 0%, V: 0%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info">
+            RGB値を入力すると自動的にHSVに変換されます
+        </div>
+    </div>
+
+    <script>
+        // RGB to HSV conversion function
+        function rgbToHsv(r, g, b) {
+            r = r / 255;
+            g = g / 255;
+            b = b / 255;
+
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const delta = max - min;
+
+            let h = 0;
+            let s = 0;
+            let v = max;
+
+            if (delta !== 0) {
+                s = delta / max;
+
+                if (max === r) {
+                    h = ((g - b) / delta + (g < b ? 6 : 0)) / 6;
+                } else if (max === g) {
+                    h = ((b - r) / delta + 2) / 6;
+                } else {
+                    h = ((r - g) / delta + 4) / 6;
+                }
+            }
+
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                v: Math.round(v * 100)
+            };
+        }
+
+        // HSV to RGB conversion function (for preview)
+        function hsvToRgb(h, s, v) {
+            h = h / 360;
+            s = s / 100;
+            v = v / 100;
+
+            let r, g, b;
+
+            const i = Math.floor(h * 6);
+            const f = h * 6 - i;
+            const p = v * (1 - s);
+            const q = v * (1 - f * s);
+            const t = v * (1 - (1 - f) * s);
+
+            switch (i % 6) {
+                case 0: r = v; g = t; b = p; break;
+                case 1: r = q; g = v; b = p; break;
+                case 2: r = p; g = v; b = t; break;
+                case 3: r = p; g = q; b = v; break;
+                case 4: r = t; g = p; b = v; break;
+                case 5: r = v; g = p; b = q; break;
+            }
+
+            return {
+                r: Math.round(r * 255),
+                g: Math.round(g * 255),
+                b: Math.round(b * 255)
+            };
+        }
+
+        // Update color previews
+        function updateColors() {
+            const r = parseInt(document.getElementById('r').value) || 0;
+            const g = parseInt(document.getElementById('g').value) || 0;
+            const b = parseInt(document.getElementById('b').value) || 0;
+
+            // Clamp values between 0-255
+            const clampedR = Math.max(0, Math.min(255, r));
+            const clampedG = Math.max(0, Math.min(255, g));
+            const clampedB = Math.max(0, Math.min(255, b));
+
+            // Update RGB square
+            const rgbColor = `rgb(${clampedR}, ${clampedG}, ${clampedB})`;
+            document.getElementById('rgbSquare').style.backgroundColor = rgbColor;
+            document.getElementById('rgbValues').innerHTML = `R: ${clampedR}, G: ${clampedG}, B: ${clampedB}`;
+
+            // Convert to HSV
+            const hsv = rgbToHsv(clampedR, clampedG, clampedB);
+
+            // Update HSV square (using HSV values converted back to RGB for display)
+            const hsvRgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+            const hsvColor = `rgb(${hsvRgb.r}, ${hsvRgb.g}, ${hsvRgb.b})`;
+            document.getElementById('hsvSquare').style.backgroundColor = hsvColor;
+            document.getElementById('hsvValues').innerHTML = `H: ${hsv.h}°, S: ${hsv.s}%, V: ${hsv.v}%`;
+        }
+
+        // Add event listeners to all input fields
+        document.getElementById('r').addEventListener('input', updateColors);
+        document.getElementById('g').addEventListener('input', updateColors);
+        document.getElementById('b').addEventListener('input', updateColors);
+
+        // Initialize colors on page load
+        updateColors();
+    </script>
+</body>
+</html>
